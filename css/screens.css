@@ -1,0 +1,1412 @@
+/* 몽글섬 메뉴 화면 스타일 (T-015) — 모바일 세로 390×844 / 가로 844×390 대응 */
+
+.mgs-panel {
+  width: min(100%, 560px);
+  max-height: min(88vh, 720px);
+}
+
+.mgs-panel .mg-panel-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 14px;
+  min-height: 0;
+}
+
+.mgs-panel .mg-panel-body > * {
+  flex-shrink: 0;
+}
+
+.mgs-panel .mg-panel-body > .mgs-scroll-list,
+.mgs-panel .mg-panel-body > .mgs-dex-grid,
+.mgs-panel .mg-panel-body > .mgs-bag-grid {
+  flex: 1 1 auto;
+  min-height: 120px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  padding-right: 2px;
+}
+
+/* ==================== 공통 화폐·요약 바 ==================== */
+.mgs-top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: var(--radius-md);
+  background: var(--cream-2);
+  border: 2px solid var(--cream-border);
+}
+
+.mgs-currencies {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.mgs-badge-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brown);
+  font-variant-numeric: tabular-nums;
+}
+
+.mgs-sub-count {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brown-soft);
+}
+
+/* ==================== 공통 탭 바 ==================== */
+.mgs-tabs {
+  display: flex;
+  gap: 6px;
+  flex-wrap: nowrap;
+  flex-shrink: 0;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-x;
+  overscroll-behavior: contain;
+  padding-bottom: 2px;
+}
+
+.mgs-tab {
+  flex: 1 0 auto;
+  min-width: 72px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--cream-border);
+  background: var(--cream-2);
+  color: var(--brown);
+  font-family: inherit;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.mgs-tab.active {
+  background: var(--green);
+  border-color: var(--green-dark);
+  color: #fff;
+}
+
+.mgs-tab:active {
+  transform: scale(0.97);
+}
+
+/* ==================== 공통 목록 행 & 카드 ==================== */
+.mgs-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mgs-row {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  gap: 10px;
+  min-height: 58px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+}
+
+.mgs-row.clickable {
+  cursor: pointer;
+}
+
+.mgs-row.clickable:active {
+  transform: scale(0.99);
+  background: var(--green-soft);
+}
+
+.mgs-row.selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.mgs-row.disabled {
+  opacity: 0.56;
+  background: #f2ece0;
+}
+
+.mgs-row-icon {
+  flex: 0 0 40px;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: var(--cream-2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.mgs-row-icon img {
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  display: block;
+}
+
+.mgs-row-icon.silhouette img {
+  filter: brightness(0) opacity(0.32);
+}
+
+.mgs-row-main {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.mgs-row-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brown);
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.mgs-row-sub {
+  font-size: 14px;
+  color: var(--brown-soft);
+  line-height: 1.35;
+  word-break: keep-all;
+}
+
+.mgs-row-right {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
+}
+
+.mgs-card {
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mgs-card-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--brown);
+}
+
+.mgs-empty {
+  padding: 24px 14px;
+  text-align: center;
+  border-radius: var(--radius-md);
+  border: 2px dashed var(--cream-border);
+  background: rgba(245, 235, 212, 0.45);
+  color: var(--brown-soft);
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+/* ==================== 배지 & 가격 ==================== */
+.mgs-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 800;
+  background: var(--cream-2);
+  color: var(--brown);
+  border: 1px solid var(--cream-border);
+}
+
+.mgs-pill.green {
+  background: var(--green-soft);
+  border-color: var(--green);
+  color: var(--green-dark);
+}
+
+.mgs-pill.amber {
+  background: #fef2cf;
+  border-color: var(--amber);
+  color: #946312;
+}
+
+.mgs-pill.coral {
+  background: #fde8e4;
+  border-color: var(--coral);
+  color: #b44a3d;
+}
+
+.mgs-price {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brown);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.mgs-price.lack {
+  color: #a99b88;
+}
+
+/* ==================== 버튼 & 수량 고르기 ==================== */
+.mgs-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--cream-border);
+  background: var(--cream-2);
+  color: var(--brown);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.mgs-btn:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.mgs-btn:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.mgs-btn.primary {
+  background: var(--green);
+  border-color: var(--green-dark);
+  color: #fff;
+}
+
+.mgs-btn.amber {
+  background: var(--amber);
+  border-color: var(--amber-dark);
+  color: #4b3211;
+}
+
+.mgs-btn.danger {
+  background: var(--coral);
+  border-color: #c9584a;
+  color: #fff;
+}
+
+.mgs-btn-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mgs-qty {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.mgs-qty-btn {
+  min-width: 48px;
+  min-height: 48px;
+  border-radius: 12px;
+  border: 2px solid var(--cream-border);
+  background: var(--cream-2);
+  color: var(--brown);
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mgs-qty-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.mgs-qty-val {
+  min-width: 26px;
+  text-align: center;
+  font-size: 16px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==================== 진행 막대 ==================== */
+.mgs-progress {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: #e9dec8;
+  overflow: hidden;
+}
+
+.mgs-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: var(--green);
+  transition: width 0.2s ease;
+}
+
+.mgs-progress.amber > span {
+  background: var(--amber);
+}
+
+/* ==================== 새 게임 제목 화면 ==================== */
+.mgs-newgame-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: calc(var(--sat) + 12px) calc(var(--sar) + 12px) calc(var(--sab) + 12px) calc(var(--sal) + 12px);
+  background: linear-gradient(180deg, #98d8ef 0%, #c8ecc7 55%, #7cc576 100%);
+  pointer-events: auto;
+  overflow: hidden;
+}
+
+.mgs-newgame-card {
+  width: min(100%, 480px);
+  max-height: 100%;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+  padding: 18px 18px 20px;
+  border-radius: 26px;
+  background: rgba(255, 249, 236, 0.96);
+  border: 3px solid var(--cream-border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.mgs-newgame-card > * {
+  flex-shrink: 0;
+}
+
+.mgs-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.mgs-logo-emblem {
+  position: relative;
+  width: 92px;
+  height: 46px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.mgs-logo-sun {
+  position: absolute;
+  top: 2px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #f7cf5b;
+  box-shadow: 0 0 0 5px rgba(247, 207, 91, 0.3);
+}
+
+.mgs-logo-hill {
+  width: 82px;
+  height: 30px;
+  border-radius: 82px 82px 14px 14px;
+  background: linear-gradient(180deg, #7acb75, #57a454);
+  border-bottom: 5px solid #e9d29c;
+}
+
+.mgs-logo-leaf {
+  position: absolute;
+  left: 16px;
+  top: 6px;
+  width: 22px;
+  height: 22px;
+  border-radius: 4px 20px 4px 20px;
+  background: #5cb558;
+  transform: rotate(-18deg);
+}
+
+.mgs-logo-title {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 900;
+  letter-spacing: 0.04em;
+  color: var(--brown);
+}
+
+.mgs-logo-sub {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brown-soft);
+}
+
+.mgs-newgame-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.mgs-preview-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #def4fb 0%, #e7f6dc 65%, #c7e4b1 100%);
+  border: 2px solid var(--cream-border);
+}
+
+.mgs-preview-canvas {
+  width: 112px;
+  height: 112px;
+  display: block;
+  cursor: pointer;
+}
+
+.mgs-preview-hint {
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brown-soft);
+}
+
+.mgs-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.mgs-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brown);
+}
+
+.mgs-error {
+  font-size: 14px;
+  font-weight: 700;
+  color: #c9584a;
+  min-height: 20px;
+}
+
+.mgs-error:empty {
+  display: none;
+}
+
+.mgs-swatches {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(48px, 1fr));
+  gap: 8px;
+}
+
+.mgs-swatch {
+  min-height: 48px;
+  border-radius: 14px;
+  border: 3px solid var(--cream-border);
+  background: #fffdf8;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brown);
+}
+
+.mgs-swatch.selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+  box-shadow: 0 0 0 2px rgba(105, 184, 101, 0.28);
+}
+
+.mgs-swatch-dot {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2px solid rgba(94, 68, 48, 0.25);
+}
+
+/* ==================== 가방 화면 ==================== */
+.mgs-bag-grid .mg-item-name,
+.mgs-storage-scroll .mg-item-name {
+  font-size: 12px;
+}
+
+/* ==================== 메인 메뉴 패널 버튼 격자 ==================== */
+.mg-panel:not(.mgs-panel) .mg-panel-body > .mgs-btn {
+  width: calc(50% - 8px);
+  margin: 4px;
+}
+
+.mgs-item-slot-equipped {
+  position: absolute;
+  top: 4px;
+  left: 5px;
+  padding: 1px 5px;
+  border-radius: 999px;
+  background: var(--green);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.mgs-detail-box {
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mgs-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.mgs-detail-meta {
+  font-size: 14px;
+  color: var(--brown-soft);
+  line-height: 1.45;
+  word-break: keep-all;
+}
+
+/* ==================== 상점 팔기 하단 합계 바 ==================== */
+.mgs-sticky-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  background: var(--cream-2);
+  border: 2px solid var(--cream-border);
+}
+
+/* ==================== 박물관 현황 ==================== */
+.mgs-museum-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.mgs-stat-box {
+  padding: 10px;
+  border-radius: 14px;
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  text-align: center;
+}
+
+.mgs-stat-label {
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brown);
+}
+
+.mgs-stat-num {
+  font-size: 15px;
+  font-weight: 900;
+  color: var(--green-dark);
+  font-variant-numeric: tabular-nums;
+}
+
+.mgs-exhibit-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+  gap: 8px;
+}
+
+.mgs-exhibit-chip {
+  padding: 8px 6px;
+  border-radius: 12px;
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ==================== 작업대 망치 연출 ==================== */
+.mgs-craft-mats {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.mgs-mat-chip {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  background: var(--green-soft);
+  color: var(--green-dark);
+}
+
+.mgs-mat-chip.lack {
+  background: #fde8e4;
+  color: #b44a3d;
+}
+
+.mgs-craft-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(45, 34, 22, 0.42);
+  pointer-events: auto;
+}
+
+.mgs-craft-modal {
+  padding: 22px 28px;
+  border-radius: 24px;
+  background: var(--cream);
+  border: 3px solid var(--cream-border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--brown);
+}
+
+.mgs-hammer {
+  width: 52px;
+  height: 52px;
+  position: relative;
+  transform-origin: 80% 80%;
+  animation: mgs-hammer-hit 0.26s infinite alternate ease-in-out;
+}
+
+.mgs-hammer-head {
+  position: absolute;
+  top: 6px;
+  left: 6px;
+  width: 28px;
+  height: 16px;
+  border-radius: 6px;
+  background: #7c858f;
+  border: 2px solid #535b63;
+}
+
+.mgs-hammer-handle {
+  position: absolute;
+  top: 16px;
+  left: 20px;
+  width: 8px;
+  height: 30px;
+  border-radius: 4px;
+  background: #b67e4a;
+  transform: rotate(-35deg);
+}
+
+@keyframes mgs-hammer-hit {
+  from { transform: rotate(-28deg); }
+  to { transform: rotate(22deg); }
+}
+
+/* ==================== 보관함 2단 목록 ==================== */
+.mgs-storage-panes {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.mgs-storage-pane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+}
+
+.mgs-storage-pane-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.mgs-storage-scroll {
+  max-height: 185px;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  overscroll-behavior: contain;
+}
+
+/* ==================== 꾸미기 도구 막대 ==================== */
+.mgs-decorate-dock {
+  position: fixed;
+  left: calc(var(--sal) + 10px);
+  right: calc(var(--sar) + 10px);
+  bottom: calc(var(--sab) + 10px);
+  z-index: 48;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.mgs-decorate-status {
+  max-width: 100%;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: rgba(255, 249, 236, 0.95);
+  border: 2px solid var(--cream-border);
+  box-shadow: var(--shadow-sm);
+  font-size: 14px;
+  font-weight: 800;
+  color: var(--brown);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: auto;
+}
+
+@media (max-width: 360px) {
+  .mgs-decorate-status {
+    font-size: 12.5px;
+    padding: 5px 11px;
+  }
+  .mgs-decorate-bar {
+    padding: 6px;
+    gap: 5px;
+  }
+  .mgs-decorate-bar .mgs-btn {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+}
+
+.mgs-decorate-bar {
+  width: min(100%, 620px);
+  padding: 8px;
+  border-radius: 20px;
+  background: rgba(255, 249, 236, 0.96);
+  border: 3px solid var(--cream-border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  pointer-events: auto;
+}
+
+/* ==================== 도감 ==================== */
+.mgs-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.mgs-toggle-chip {
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--cream-border);
+  background: var(--cream-2);
+  color: var(--brown);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mgs-toggle-chip.active {
+  background: var(--green);
+  border-color: var(--green-dark);
+  color: #fff;
+}
+
+.mgs-dex-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  align-content: start;
+  gap: 8px;
+}
+
+.mgs-dex-card {
+  position: relative;
+  min-height: 98px;
+  padding: 8px 6px;
+  border-radius: 14px;
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  font-family: inherit;
+  color: var(--brown);
+}
+
+.mgs-dex-card.selected {
+  border-color: var(--green);
+  background: var(--green-soft);
+}
+
+.mgs-dex-card.uncaught {
+  background: #f5efe2;
+  color: var(--brown-soft);
+}
+
+.mgs-dex-card img {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.mgs-dex-card.uncaught img {
+  filter: brightness(0) opacity(0.32);
+}
+
+.mgs-dex-name {
+  font-size: 14px;
+  font-weight: 800;
+  text-align: center;
+  word-break: keep-all;
+}
+
+.mgs-dex-donated {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--amber);
+  color: #4b3211;
+  font-size: 11px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==================== 섬 지도 ==================== */
+.mgs-map-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.mgs-map-canvas {
+  width: 100%;
+  max-width: 420px;
+  aspect-ratio: 72 / 64;
+  border-radius: 16px;
+  border: 3px solid var(--cream-border);
+  background: #6ab5dc;
+  display: block;
+}
+
+.mgs-map-legend {
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 12px;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--brown);
+}
+
+.mgs-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mgs-legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(58, 43, 32, 0.35);
+}
+
+/* ==================== 설정 & 저장 코드 ==================== */
+.mgs-switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-shrink: 0;
+  gap: 10px;
+  min-height: 54px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+}
+
+.mgs-switch-label {
+  font-size: 15px;
+  font-weight: 800;
+  color: var(--brown);
+}
+
+.mgs-switch-btn {
+  min-width: 78px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  border: 2px solid var(--cream-border);
+  background: var(--cream-2);
+  color: var(--brown);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.mgs-switch-btn.on {
+  background: var(--green);
+  border-color: var(--green-dark);
+  color: #fff;
+}
+
+.mgs-textarea {
+  width: 100%;
+  min-height: 76px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 2px solid var(--cream-border);
+  background: #fff;
+  color: var(--brown);
+  font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+  font-size: 16px;
+  resize: vertical;
+  outline: none;
+}
+
+.mgs-textarea:focus {
+  border-color: var(--green);
+}
+
+/* ==================== 도움말 & 처음 시작 안내창 (T-025) ==================== */
+.mgs-help-chevron {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--brown-soft);
+  line-height: 1;
+}
+
+.mgs-help-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.mgs-help-back {
+  min-height: 48px;
+  padding: 8px 12px;
+}
+
+.mgs-help-detail-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 900;
+  color: var(--brown);
+  word-break: keep-all;
+}
+
+.mgs-help-detail-title img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.mgs-help-detail-body,
+.mgs-help-intro-body {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.mgs-help-visual {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--cream-border);
+  background: var(--cream-2);
+}
+
+.mgs-help-hud-preview {
+  max-width: 100%;
+  padding: 7px 13px;
+  border-radius: 999px;
+  background: rgba(255, 249, 236, 0.96);
+  border: 2px solid var(--cream-border);
+  box-shadow: var(--shadow-sm);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--brown);
+  text-align: center;
+  line-height: 1.4;
+  word-break: keep-all;
+}
+
+.mgs-help-ctrl-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 10px 12px;
+  width: 100%;
+}
+
+.mgs-help-ctrl-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.mgs-help-stick {
+  position: relative;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  background: rgba(255, 249, 236, 0.72);
+  border: 3px solid var(--cream-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.mgs-help-stick-knob {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ffffff, #f2e5cb);
+  border: 2px solid rgba(124, 92, 62, 0.55);
+}
+
+.mgs-help-btn {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 3px solid rgba(255, 255, 255, 0.9);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-weight: 800;
+  line-height: 1;
+}
+
+.mgs-help-btn-a {
+  color: #fff;
+  background: linear-gradient(180deg, #7acb75, #4f9e4c);
+}
+
+.mgs-help-btn-b {
+  color: #fff;
+  background: linear-gradient(180deg, #f5c35e, #d4942a);
+}
+
+.mgs-help-btn-tool {
+  color: var(--brown);
+  background: linear-gradient(180deg, #fffdf7, #f1e3c4);
+  border-color: var(--cream-border);
+}
+
+.mgs-help-btn-menu {
+  border-radius: 14px;
+  color: var(--brown);
+  background: rgba(255, 249, 236, 0.96);
+  border: 2px solid var(--cream-border);
+}
+
+.mgs-help-btn-main {
+  font-size: 16px;
+}
+
+.mgs-help-btn-sub {
+  font-size: 10px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.mgs-help-ctrl-cap {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--brown-soft);
+  white-space: nowrap;
+}
+
+.mgs-help-icon-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.mgs-help-icon-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+  max-width: 100%;
+}
+
+.mgs-help-icon-chip img {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.mgs-help-icon-label {
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--brown);
+  word-break: keep-all;
+}
+
+.mgs-help-icon-fallback {
+  display: inline-block;
+  width: 24px;
+  text-align: center;
+  font-weight: 800;
+}
+
+.mgs-help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.mgs-help-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--cream-border);
+  background: #fffdf8;
+}
+
+.mgs-help-step-num {
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--green);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 900;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1px;
+}
+
+.mgs-help-step-text {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: var(--brown);
+  word-break: keep-all;
+}
+
+.mgs-help-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.mgs-help-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cream-border);
+}
+
+.mgs-help-dot.active {
+  width: 18px;
+  border-radius: 999px;
+  background: var(--green);
+}
+
+.mgs-help-intro-card {
+  gap: 8px;
+}
+
+.mgs-help-paragraph {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.6;
+  color: var(--brown);
+  word-break: keep-all;
+}
+
+.mgs-help-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 2px;
+}
+
+.mgs-help-nav .mgs-btn {
+  min-width: 96px;
+}
+
+/* ==================== 가로 / 넓은 화면 반응형 (844×390 등) ==================== */
+@media (min-width: 620px) {
+  .mgs-storage-panes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mgs-storage-scroll {
+    max-height: 240px;
+  }
+}
+
+@media (max-height: 460px) {
+  .mgs-panel {
+    width: min(100%, 720px);
+    max-height: 92vh;
+  }
+  .mgs-panel .mg-panel-body {
+    padding: 10px 12px;
+    gap: 8px;
+  }
+  .mgs-panel .mg-panel-body > .mgs-scroll-list,
+  .mgs-panel .mg-panel-body > .mgs-dex-grid,
+  .mgs-panel .mg-panel-body > .mgs-bag-grid {
+    min-height: 108px;
+  }
+  .mg-panel:not(.mgs-panel) .mg-panel-body > .mgs-btn {
+    width: calc(33.333% - 8px);
+  }
+  .mgs-stat-box {
+    padding: 6px 8px;
+    gap: 3px;
+  }
+  .mgs-decorate-dock {
+    bottom: calc(var(--sab) + 6px);
+    gap: 6px;
+  }
+  .mgs-decorate-bar {
+    padding: 6px;
+  }
+  .mgs-newgame-card {
+    width: min(100%, 700px);
+    padding: 12px 16px;
+    gap: 10px;
+  }
+  .mgs-logo {
+    flex-direction: row;
+    justify-content: center;
+    gap: 12px;
+  }
+  .mgs-logo-title {
+    font-size: 22px;
+  }
+  .mgs-newgame-grid {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    align-items: start;
+    gap: 14px;
+  }
+  .mgs-storage-panes {
+    grid-template-columns: 1fr 1fr;
+  }
+  .mgs-storage-scroll {
+    max-height: 132px;
+  }
+  .mgs-map-wrap {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: center;
+  }
+  .mgs-map-canvas {
+    max-width: 240px;
+  }
+  .mgs-map-legend {
+    width: auto;
+    max-width: 240px;
+    justify-content: flex-start;
+  }
+}

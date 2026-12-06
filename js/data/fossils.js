@@ -1,0 +1,18 @@
+export const FOSSILS = [
+  ['trilobite','삼엽충','등껍질이 세로로 세 부분 나뉜 바다 절지동물이다.','fossil'],
+  ['ammonite','암모나이트','나선형 껍데기 안에 여러 칸이 있다.','ammonite'],
+  ['amber_ant','호박 속 개미','끈끈한 나무 수지에 갇힌 개미의 윤곽이 남았다.','amber'],
+  ['tyrannosaurus','티라노사우루스','두꺼운 이빨 가장자리에 작은 톱니가 있다.','bone'],
+  ['stegosaurus','스테고사우루스','등에 커다란 골판이 줄지어 있었다.','bone'],
+  ['triceratops','트리케라톱스','뿔 세 개와 넓은 목 장식이 특징이다.','bone'],
+  ['archaeopteryx','시조새','가느다란 깃털 자국이 돌에 남았다.','fossil'],
+  ['ichthyosaurus','이크티오사우루스','물살을 가르는 몸을 지닌 바다 파충류다.','bone'],
+  ['plesiosaurus','플레시오사우루스','네 개의 지느러미로 헤엄쳤다.','bone'],
+  ['dunkleosteus','둔클레오스테우스','머리를 단단한 뼈판으로 감싼 물고기다.','fossil'],
+  ['anomalocaris','아노말로카리스','머리 앞의 길고 굽은 부속지로 먹이를 붙잡았다.','fossil'],
+  ['opabinia','오파비니아','눈 다섯 개와 길게 뻗은 주둥이가 있었다.','fossil'],
+  ['mammoth','매머드','풀을 갈아 먹던 커다란 어금니에 줄무늬가 보인다.','bone'],
+  ['smilodon','스밀로돈','위턱에서 길게 자란 송곳니가 눈에 띈다.','bone'],
+  ['lepidodendron','레피도덴드론','비늘처럼 보이는 잎자국이 줄기에 남았다.','fossil'],
+  ['belemnite','벨렘나이트','오징어를 닮은 두족류의 단단한 속골격이다.','fossil'],
+].map(([key,name,desc,shape],i) => ({ id:'fossil_'+key, name, desc, category:'fossil', sell:700+100*i, icon:{ shape, color:'#b39b80' } }));
