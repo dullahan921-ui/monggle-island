@@ -13,7 +13,7 @@ export function cast(game) {
     const water = waterPlaceAt(state.world, cell.x, cell.y);
     if (!water) break;
     if (i === 1) continue;
-    landing ??= cell;
+    landing = landing ?? cell;
     for (const shadow of shadows) {
       const d = Math.hypot(shadow.x - cell.x, shadow.y - cell.y);
       if (d > 1.5 || d >= distance || water !== shadow.place) continue;

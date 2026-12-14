@@ -16,7 +16,14 @@ export function bindDecoration(game) {
   let pending = null, drag = null;
   game.selectedFurniture = null;
   Object.defineProperty(game,'currentRoom',{get:()=>game.state?.player.roomIndex ?? 0});
-  game.clearSelectedFurniture = () => { game.selectedFurniture = null; pending = drag = null; };
+  function cancelDrag(event) {
+    if (!drag || (event && event.pointerId !== drag.pointer)) return;
+    const id = drag.pointer;
+    drag = game.dragPreview = null;
+    try { if (canvas.hasPointerCapture?.(id)) canvas.releasePointerCapture(id); } catch {}
+  }
+  game.controls.on('reset', () => cancelDrag());
+  game.clearSelectedFurniture = () => { cancelDrag(); game.selectedFurniture = null; pending = null; };
   game.setRoom = idx => {
     if (game.state.player.scene !== 'home' || !game.state.house.rooms[idx]) return;
     const room = game.state.house.rooms[idx];
@@ -93,5 +100,6 @@ export function bindDecoration(game) {
     game.applyEvents(result.events);
     if (result.ok) game.save();
   });
-  canvas.addEventListener('pointercancel',() => { drag = game.dragPreview = null; });
+  canvas.addEventListener('pointercancel', cancelDrag);
+  canvas.addEventListener('lostpointercapture', cancelDrag);
 }

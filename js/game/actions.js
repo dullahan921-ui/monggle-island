@@ -152,6 +152,7 @@ export function bindProgress(game) {
   };
   game.applyEvents = events => {
     applyEvents(game, events);
+    game.scheduleSave?.();
     if (game.screens?.name === 'craft' && events.some(e => e.type === 'gain' && e.id === 'tool_rod_weak'))
       game.tutorialEvent('craftRod');
   };

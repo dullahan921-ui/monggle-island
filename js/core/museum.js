@@ -13,7 +13,7 @@ export function museumCounts(s) {
 export function appraise(s,index,rng) {
   const slot=s.player.inventory[index];
   if(slot?.id!=='fossil_unknown') return fail('감정할 화석을 골라 주세요.');
-  rng??=rngFor(s.seed,'appraise',s.goals.counters.appraise??0);
+  rng=rng??rngFor(s.seed,'appraise',s.goals.counters.appraise??0);
   const missing=FOSSILS.filter(f=>!isDonated(s,f.id));
   const fossil=pick(rng,missing.length && rng()<0.6 ? missing:FOSSILS);
   s.player.inventory[index]={id:fossil.id,qty:1};

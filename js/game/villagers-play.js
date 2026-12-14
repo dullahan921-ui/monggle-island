@@ -92,7 +92,7 @@ export async function converse(game, actor) {
   const events = grantRewards(state,dialogue.effects);
   if (state.villagers[id].talkedDay !== before) {
     events.push(...record(state,'talk'));
-    const met = state.flags.metVillagers ??= [];
+    const met = state.flags.metVillagers = state.flags.metVillagers ?? [];
     if (!met.includes(id)) { met.push(id); events.push(...record(state,'neighbors')); }
   }
   game.applyEvents(events);

@@ -1,5 +1,6 @@
 // 섬 지도 화면 (T-015) — 칸을 작은 점으로 표시, 건물 아이콘, 내 위치 깜빡임
 
+import { walkingPath } from '../../game/route.js';
 import { VILLAGERS } from '../../data/villagers.js';
 import { season as getSeasonOfDate } from '../../core/clock.js';
 import { el, getNow, openScreenPanel } from './common.js';
@@ -55,6 +56,7 @@ export function resolvePlayerMapPos(state) {
 export function open(ctx) {
   let blinkTimer = null;
   let blinkOn = true;
+  let release = () => {};
 
   function stopBlink() {
     if (blinkTimer !== null) {
@@ -65,9 +67,10 @@ export function open(ctx) {
 
   return openScreenPanel(ctx, {
     title: '섬 지도',
-    onClose: stopBlink,
-    onRender(body) {
+    onClose() { stopBlink(); release(); },
+    onRender(body, {close}) {
       stopBlink();
+      release();
       const { state, core } = ctx;
       const world = state.world;
       const now = getNow(ctx);
@@ -96,12 +99,76 @@ export function open(ctx) {
       baseCanvas.height = canvas.height;
       drawBaseMap(baseCanvas, world, seasonKey, scale);
 
+      release = () => {
+        canvas.width = canvas.height = baseCanvas.width = baseCanvas.height = 1;
+      };
+      const panel = el('div','mg-directions');
+      const pick = el('select','mg-input');
+      pick.setAttribute('aria-label','길 안내 목적지');
+      const option = (id,name) => {
+        const node = el('option','',name);
+        node.value = id;
+        pick.append(node);
+      };
+      const labelFor = b => BUILDING_STYLES[b.id]?.label || VILLAGER_NAME_MAP[b.scene.slice(9)]+'의 집';
+      option('','목적지 선택');
+      for (const b of world.buildings) option(b.id,labelFor(b));
+      const go = el('button','mgs-btn primary','길 안내');
+      go.type = 'button';
+      const info = el('div','mgs-row-sub');
+      info.setAttribute('role','status');
+      panel.append(pick,go,info);
+      let selected, path = [];
+      function choose(id) {
+        pick.value = id;
+        selected = world.buildings.find(b=>b.id===id);
+        path = selected ? walkingPath(state,selected) : [];
+        const current = selected && selected.id === ctx.game.route?.building.id;
+        go.textContent = current ? '안내 끄기' : '길 안내';
+        go.disabled = !current && path.length < 2;
+        info.textContent = !selected ? '건물 그림을 누르거나 목록에서 골라 보세요.' :
+          path.length === 0 ? '입구까지 갈 수 있는 길이 없어요.' :
+          path.length === 1 ? '지금 이 건물에 있어요.' :
+          (state.player.scene === 'island' ? '여기서 ' : '밖으로 나가면 ') + (path.length-1)+'칸 · 바닥의 점을 따라가세요.';
+        if (selected?.id === 'shop' && !core.economy.isShopOpen(now)) info.textContent += ' 지금은 닫혀 있어요. (8~22시 영업)';
+        drawFrame();
+      }
+      pick.addEventListener('change', () => choose(pick.value));
+      go.addEventListener('click', () => {
+        if (!selected) return;
+        if (selected.id === ctx.game.route?.building.id) ctx.game.stopRoute();
+        else if (path.length > 1) ctx.game.guideTo(selected,labelFor(selected),path);
+        close();
+      });
+      canvas.addEventListener('click', e => {
+        const r = canvas.getBoundingClientRect();
+        const x = (e.clientX-r.left)/r.width * world.w;
+        const y = (e.clientY-r.top)/r.height * world.h;
+        const distance = b => Math.hypot(x-b.x-b.w/2, y-b.y-b.h/2);
+        const nearest = [...world.buildings].sort((a,b)=>distance(a)-distance(b))[0];
+        if (distance(nearest) < 5) choose(nearest.id);
+      });
       function drawFrame() {
         const c = canvas.getContext('2d');
         if (!c) return;
         c.clearRect(0, 0, canvas.width, canvas.height);
         c.drawImage(baseCanvas, 0, 0);
 
+        if (selected) {
+          c.save();
+          c.lineJoin = 'round';
+          c.beginPath();
+          path.forEach((p,i) => {
+            const x = (p.x+.5)*scale, y = (p.y+.5)*scale;
+            if (i) c.lineTo(x,y); else c.moveTo(x,y);
+          });
+          c.strokeStyle = '#25584e'; c.lineWidth = 5; c.stroke();
+          c.strokeStyle = '#fff8ac'; c.lineWidth = 2.5; c.stroke();
+          c.beginPath();
+          c.arc((selected.x+selected.w/2)*scale,(selected.y+selected.h/2)*scale,13,0,Math.PI*2);
+          c.strokeStyle = '#fff6a1'; c.lineWidth = 4; c.stroke();
+          c.restore();
+        }
         // 내 위치 깜빡임 마커
         const px = playerPos.x * scale;
         const py = playerPos.y * scale;
@@ -129,7 +196,7 @@ export function open(ctx) {
         }
       }
 
-      drawFrame();
+      choose(ctx.game.route?.building.id || '');
       blinkTimer = setInterval(() => {
         blinkOn = !blinkOn;
         drawFrame();
@@ -153,7 +220,7 @@ export function open(ctx) {
         legend.appendChild(li);
       }
 
-      wrap.append(canvas, legend);
+      wrap.append(canvas, panel, legend);
       body.appendChild(wrap);
     },
   });

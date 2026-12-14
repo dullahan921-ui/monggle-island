@@ -41,7 +41,7 @@ export function chopTree(s,x,y,index,rng) {
 export function hitRock(s,x,y,index,rng) {
   const o=objectAt(s.world,x,y);
   if(!toolSlot(s,index,'axe','shovel') || o?.type!=='rock' || o.hits>=6) return fail('이 바위를 두드릴 수 없어요.');
-  rng??=roll(s,o,'rock');
+  rng=rng??roll(s,o,'rock');
   const r=rng();o.hits++;
   const events=wear(s,index);
   if(o.money || r>=0.9) {

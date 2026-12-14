@@ -31,9 +31,9 @@ export function migrate(saved) {
   if (!saved || (saved.version!==undefined && saved.version!==0 && saved.version!==1)) throw new Error('지원하지 않는 저장 버전');
   const state=structuredClone(saved);
   if (state.version!==1) {
-    state.player.bagSize ??= state.player.inventory.length;
+    state.player.bagSize = state.player.bagSize ?? state.player.inventory.length;
     state.settings={sound:true,music:true,curve:true,vibrate:true,leftHanded:false,...state.settings};
-    state.flags ??= {tutorial:0};
+    state.flags = state.flags ?? {tutorial:0};
     state.version=1;
   }
   return state;

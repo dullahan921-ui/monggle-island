@@ -1391,6 +1391,7 @@ export function iconDataURL(icon, size = 48) {
   if (ctx) drawIcon(ctx, spec, 0, 0, px);
 
   const url = canvas.toDataURL('image/png');
+  canvas.width = canvas.height = 1;
   if (urlCache.size >= MAX_CACHE) {
     const firstKey = urlCache.keys().next().value;
     urlCache.delete(firstKey);

@@ -39,7 +39,7 @@ input, textarea {
 
 html, body {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   margin: 0;
   padding: 0;
   width: 100%;
@@ -53,7 +53,7 @@ html, body {
 
 #game {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   width: 100%;
   height: 100%;
   display: block;
@@ -62,7 +62,7 @@ html, body {
 
 #ui {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   pointer-events: none;
   z-index: 10;
   overflow: hidden;
@@ -149,7 +149,7 @@ html, body {
 /* ==================== 터치 컨트롤 ==================== */
 .mg-controls {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   pointer-events: none;
   z-index: 15;
 }
@@ -389,7 +389,7 @@ html, body {
 /* ==================== 도구 고리 (원형 메뉴) ==================== */
 .mg-ring-backdrop {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   background: rgba(45, 34, 22, 0.34);
   display: none;
   align-items: center;
@@ -606,7 +606,7 @@ html, body {
 /* ==================== 패널 & 모달 ==================== */
 .mg-panel-backdrop {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   background: rgba(45, 34, 22, 0.45);
   display: flex;
   align-items: center;
@@ -838,7 +838,7 @@ html, body {
 /* ==================== 화면 페이드 ==================== */
 .mg-fade {
   position: fixed;
-  inset: 0;
+  top: 0; right: 0; bottom: 0; left: 0;
   background: #1d261e;
   opacity: 0;
   pointer-events: none;
@@ -957,5 +957,44 @@ html, body {
   }
   .mg-panel-head {
     padding: 8px 14px;
+  }
+}
+
+/* 화면을 전환해도 조작 버튼의 레이아웃과 터치 영역을 안정적으로 유지한다. */
+.mg-controls.hidden { display: block; visibility: hidden; }
+.mg-controls.hidden * { pointer-events: none !important; }
+button, .mg-dialog, .mgs-row.clickable { touch-action: manipulation; }
+.mg-menu-btn > *, .mg-btn-circle > *, .mg-menu-tile > *, .mg-ring-slot > * { pointer-events: none; }
+.mg-btn-circle { touch-action: none; }
+input, textarea { -webkit-touch-callout: default; }
+button:focus-visible { outline: 3px solid #207778; outline-offset: -3px; }
+.mg-panel-title { min-width: 0; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; }
+.mg-menu-back {
+  min-height: 44px; padding: 0 10px; cursor: pointer; white-space: nowrap;
+  background: #fffcf4; color: #51402e; border-radius: 14px; border: 2px solid var(--cream-border);
+  line-height: 1.2; font-family: inherit; font-size: 14px; font-weight: 800;
+}
+.mg-panel-head { gap: 8px; padding: 9px 13px; }
+.mg-panel-close { font-size: 25px; line-height: 1; }
+.mg-panel-close:active, .mg-menu-back:active { background: #e6d9bf; }
+.mg-panel-backdrop { background: rgba(29,44,37,.48); }
+.mg-panel, .mg-modal { min-height: 0; }
+.mg-panel-backdrop .mg-panel, .mg-panel-backdrop .mg-modal {
+  max-height: min(100%,720px);
+}
+.mg-panel-backdrop, .mgs-newgame-overlay {
+  top: var(--visible-top, 0px);
+  bottom: auto;
+  height: var(--visible-height, 100%);
+}
+.mg-hud-pill[role="status"] { word-break: keep-all; overflow-wrap: anywhere; }
+.mg-dialog-wrap {
+  max-height: calc(100% - var(--sat) - var(--sab) - 24px);
+  overflow-y: auto; padding: 18px 0 4px; overscroll-behavior: contain;
+}
+.mg-dialog, .mg-dialog-choices { flex-shrink: 0; }
+@media (prefers-reduced-motion: reduce) {
+  .mg-dialog-next, .mg-btn-circle, .mg-stick-base, .mg-toast, .mg-action-hint {
+    animation: none; transition: none;
   }
 }

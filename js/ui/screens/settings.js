@@ -1,5 +1,6 @@
 // 설정·저장 코드 화면 (T-015) — 소리/음악/휘어짐/진동/왼손 토글, 저장 코드 내보내기·불러오기, 처음부터(2회 확인)
 
+import { downloadButton, restoreButton, restoreCode } from '../backup.js';
 import {
   el,
   openScreenPanel,
@@ -43,12 +44,31 @@ async function copyText(text, textarea) {
 }
 
 export function open(ctx) {
-  let importDraft = '';
 
   return openScreenPanel(ctx, {
     title: '설정·저장',
-    onRender(body, { rerender, close }) {
+    onRender(body, { close }) {
       const { state, core, ui } = ctx;
+
+      const backup = el('div','mgs-card mg-backup');
+      const status = el('span','mgs-row-sub');
+      function updateStatus() {
+        const t = ctx.game.lastSave;
+        status.textContent = t ? '최근 저장 · '+new Date(t).toLocaleTimeString('ko-KR') : '이 기기에 저장되지 않았어요. 파일로 백업해 주세요.';
+      }
+      updateStatus();
+      const save = el('button','mgs-btn','지금 저장');
+      save.type = 'button';
+      save.addEventListener('click', () => {
+        if (ctx.save()) toastMsg(ctx,'섬을 저장했어요.');
+        updateStatus();
+      });
+      const options = el('div','mg-backup-buttons');
+      options.append(downloadButton(ctx),restoreButton(ctx,close));
+      const top = el('div','mg-save-status');
+      top.append(status,save);
+      backup.append(top,options);
+      body.appendChild(backup);
 
       // 1. 게임 설정 토글 5종
       const settingsList = el('div', 'mgs-list');
@@ -63,13 +83,24 @@ export function open(ctx) {
 
         const btn = el('button', 'mgs-switch-btn' + (isOn ? ' on' : ''), isOn ? '켜짐' : '꺼짐');
         btn.type = 'button';
+        btn.setAttribute('aria-label',item.label);
         btn.setAttribute('aria-pressed', isOn ? 'true' : 'false');
+        if (item.key === 'vibrate' && typeof navigator.vibrate !== 'function') {
+          btn.disabled = true;
+          btn.textContent = '미지원';
+          btn.classList.remove('on');
+          btn.setAttribute('aria-pressed','false');
+        }
         btn.addEventListener('click', () => {
-          toggleSetting(state, item.key);
+          const next = toggleSetting(state, item.key);
+          btn.textContent = next ? '켜짐' : '꺼짐';
+          btn.classList.toggle('on',next);
+          btn.setAttribute('aria-pressed', String(next));
           ctx.game?.applySettings?.(state.settings);
           ctx.refresh?.();
           ctx.save?.();
-          rerender();
+          updateStatus();
+          exportArea.value = core.save.exportCode(state);
         });
 
         row.append(info, btn);
@@ -100,7 +131,8 @@ export function open(ctx) {
       copyBtn.type = 'button';
       copyBtn.disabled = !exported;
       copyBtn.addEventListener('click', async () => {
-        const ok = await copyText(exported, exportArea);
+        exportArea.value = core.save.exportCode(state);
+        const ok = await copyText(exportArea.value, exportArea);
         toastMsg(ctx, ok ? '저장 코드를 복사했어요.' : '복사에 실패했어요. 칸을 길게 눌러 직접 복사해 주세요.');
       });
 
@@ -116,11 +148,10 @@ export function open(ctx) {
 
       const importArea = el('textarea', 'mgs-textarea');
       importArea.placeholder = '여기에 저장 코드를 붙여넣으세요';
-      importArea.value = importDraft;
       importArea.setAttribute('aria-label', '불러올 저장 코드 입력');
-      importArea.addEventListener('input', () => {
-        importDraft = importArea.value;
-      });
+      importArea.autocapitalize = 'off';
+      importArea.autocomplete = 'off';
+      importArea.spellcheck = false;
 
       const importBtn = el('button', 'mgs-btn amber', '불러오기');
       importBtn.type = 'button';
@@ -130,36 +161,7 @@ export function open(ctx) {
           toastMsg(ctx, '저장 코드를 먼저 붙여넣어 주세요.');
           return;
         }
-        let loaded;
-        try {
-          loaded = core.save.importCode(raw);
-        } catch {
-          toastMsg(ctx, '저장 코드가 올바르지 않아요. 빠진 글자가 없는지 확인해 주세요.');
-          return;
-        }
-        const ok = await ui.confirm(
-          '지금 섬 데이터를 덮어쓰고 불러온 저장 코드로 다시 시작할까요?',
-          { okLabel: '불러오기', danger: true },
-        );
-        if (!ok) return;
-
-        if (typeof ctx.game?.loadState === 'function') {
-          close();
-          ctx.game.loadState(loaded);
-          toastMsg(ctx, '저장 코드를 불러왔어요!');
-        } else if (typeof localStorage !== 'undefined') {
-          try {
-            localStorage.setItem(core.save.SAVE_KEY, core.save.serialize(loaded));
-            close();
-            if (typeof location !== 'undefined' && typeof location.reload === 'function') {
-              location.reload();
-            }
-          } catch {
-            toastMsg(ctx, '저장에 실패했어요. 브라우저 저장 공간을 확인해 주세요.');
-          }
-        } else {
-          toastMsg(ctx, '저장 코드 불러오기 연결은 준비 중이에요.');
-        }
+        await restoreCode(ctx,raw,close,() => importArea.isConnected);
       });
 
       importCard.append(importArea, importBtn);
@@ -202,6 +204,7 @@ export function open(ctx) {
 
       resetCard.appendChild(resetBtn);
       body.appendChild(resetCard);
+      body.appendChild(el('small','mg-build','몽글섬 1.1 · 2026.12.14'));
     },
   });
 }

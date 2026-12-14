@@ -99,7 +99,6 @@ export function open(ctx) {
     closed = true;
     closeSubPanel();
     dock.remove();
-    ctx.save?.();
     ctx.close?.();
   }
 

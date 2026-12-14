@@ -19,7 +19,7 @@ const tools = [
   { id:'tool_'+toolType+'_weak', name:'잔가지 '+name, durability:weak, sell:80 },
   { id:'tool_'+toolType, name:'손잡이 '+name, durability:good, sell:200, buy:800 },
   ...(toolType === 'axe' ? [{ id:'tool_axe_strong', name:'튼튼한 도끼', durability:40, sell:400, buy:1600 }] : []),
-].map(item => ({ ...item, toolType, category:'tool', icon:icon('tool_'+toolType,'#927758') })));
+].map(item => ({ ...item, shortName:name, toolType, category:'tool', icon:icon('tool_'+toolType,'#927758') })));
 
 const colors = {
   red:['빨간','#dc6367'], white:['하얀','#fff4df'], yellow:['노란','#edbf55'],

@@ -246,14 +246,18 @@ export function openScreenPanel(ctx, { title, onRender, onClose } = {}) {
     onClose() {
       if (closed) return;
       closed = true;
-      onClose?.();
-      ctx?.save?.();
-      ctx?.close?.();
+      try { onClose?.(); } finally { ctx?.close?.(); }
     },
   });
 
   if (handle?.el) {
     handle.el.classList.add('mgs-panel');
+    if (ctx.backToMenu) {
+      const back = el('button','mg-menu-back','‹ 메뉴');
+      back.type = 'button';
+      back.addEventListener('click', ctx.backToMenu);
+      handle.el.querySelector('.mg-panel-head').prepend(back);
+    }
   }
   bodyEl = handle?.body || null;
 
@@ -269,7 +273,8 @@ export function openScreenPanel(ctx, { title, onRender, onClose } = {}) {
     if (nextScrollChild) nextScrollChild.scrollTop = prevChildTop;
   }
 
-  rerender();
+  try { rerender(); }
+  catch (error) { handle.close(); throw error; }
   return { ...handle, rerender };
 }
 

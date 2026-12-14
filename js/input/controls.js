@@ -54,6 +54,7 @@ export function createControls(root, opts = {}) {
   let stickOrigin = { x: 0, y: 0 };
   let ringTools = [];
   let ringOpen = false;
+  let visible = true;
 
   // DOM 구성
   const wrap = el('div', 'mg-controls');
@@ -92,6 +93,8 @@ export function createControls(root, opts = {}) {
   const btnMenu = el('button', 'mg-menu-btn');
   btnMenu.type = 'button';
   btnMenu.setAttribute('aria-label', '메뉴');
+  btnMenu.setAttribute('aria-haspopup', 'dialog');
+  btnTool.setAttribute('aria-expanded', 'false');
   btnMenu.innerHTML = '<div style="line-height:1">≡</div><span>메뉴</span>';
   wrap.appendChild(btnMenu);
 
@@ -104,13 +107,8 @@ export function createControls(root, opts = {}) {
   mount.appendChild(wrap);
 
   function positionRestingStick() {
-    const w = window.innerWidth || 390;
-    const h = window.innerHeight || 844;
-    const x = leftHanded ? w - 82 : 82;
-    const y = h - 94;
-    stickOrigin = { x, y };
-    stickBase.style.left = `${x}px`;
-    stickBase.style.top = `${y}px`;
+    stickBase.style.left = leftHanded ? 'calc(100% - var(--sar) - 82px)' : 'calc(var(--sal) + 82px)';
+    stickBase.style.top = 'calc(100% - var(--sab) - 94px)';
     stickKnob.style.transform = 'translate(-50%, -50%)';
   }
   positionRestingStick();
@@ -189,7 +187,7 @@ export function createControls(root, opts = {}) {
   }
 
   function onStickDown(e) {
-    if (stickPointerId !== null) return;
+    if (!visible || ringOpen || stickPointerId !== null || e.button !== 0) return;
     e.preventDefault();
     stickPointerId = e.pointerId;
     try { stickZone.setPointerCapture(e.pointerId); } catch {}
@@ -212,69 +210,87 @@ export function createControls(root, opts = {}) {
     updateTouchStick(e.clientX, e.clientY);
   }
 
+  function release(node, id) {
+    try { if (id !== null && node.hasPointerCapture?.(id)) node.releasePointerCapture(id); } catch {}
+  }
+
   function resetStick() {
+    const previous = stickPointerId;
     stickPointerId = null;
+    release(stickZone, previous);
     stick.x = stick.y = stick.mag = 0;
     stickBase.classList.remove('active');
     positionRestingStick();
   }
 
   function onStickUp(e) {
-    if (e.pointerId === stickPointerId) resetStick();
+    if (e.pointerId !== stickPointerId) return;
+    resetStick();
+    updateKeyboardStick();
   }
 
   stickZone.addEventListener('pointerdown', onStickDown);
-  stickZone.addEventListener('pointermove', onStickMove);
-  stickZone.addEventListener('pointerup', onStickUp);
-  stickZone.addEventListener('pointercancel', onStickUp);
+  // 캡처를 얻지 못해도 다른 요소 위에서 끝난 손가락을 놓아 준다.
+  document.addEventListener('pointermove', onStickMove, {capture:true, passive:false});
+  document.addEventListener('pointerup', onStickUp, true);
+  document.addEventListener('pointercancel', onStickUp, true);
+  stickZone.addEventListener('lostpointercapture', onStickUp);
 
-  // 버튼 바인딩 (멀티터치 대응)
-  function bindButton(btnEl, keyName, onPress) {
-    const activeIds = new Set();
-    const reset = () => {
-      activeIds.clear();
-      downState[keyName] = false;
-      btnEl.classList.remove('pressed');
-    };
-    const down = (e) => {
+  // A와 B는 누르는 즉시 동작한다. 메뉴와 도구는 손을 뗄 때 동작한다.
+  function bindHold(btn, key) {
+    const ids = new Set();
+    function reset() {
+      const old = [...ids];
+      ids.clear();
+      downState[key] = false;
+      btn.classList.remove('pressed');
+      for (const id of old) release(btn, id);
+    }
+    function down(e) {
+      if (!visible || ringOpen || e.button !== 0) return;
       e.preventDefault();
-      e.stopPropagation();
-      const firstPointer = activeIds.size === 0;
-      activeIds.add(e.pointerId);
-      try { btnEl.setPointerCapture(e.pointerId); } catch {}
-      downState[keyName] = true;
-      btnEl.classList.add('pressed');
-      if (firstPointer) onPress();
-    };
-    const up = (e) => {
-      if (activeIds.delete(e.pointerId) && activeIds.size === 0) reset();
-    };
-    btnEl.addEventListener('pointerdown', down);
-    btnEl.addEventListener('pointerup', up);
-    btnEl.addEventListener('pointercancel', up);
-    btnEl.addEventListener('lostpointercapture', up);
-    const unbind = () => {
-      btnEl.removeEventListener('pointerdown', down);
-      btnEl.removeEventListener('pointerup', up);
-      btnEl.removeEventListener('pointercancel', up);
-      btnEl.removeEventListener('lostpointercapture', up);
-    };
-    return { reset, unbind };
+      const first = ids.size === 0;
+      ids.add(e.pointerId);
+      try { btn.setPointerCapture(e.pointerId); } catch {}
+      downState[key] = true;
+      btn.classList.add('pressed');
+      if (first) emit(key);
+    }
+    function up(e) {
+      if (ids.delete(e.pointerId) && !ids.size) reset();
+    }
+    function accessibleClick(e) {
+      if (visible && !ringOpen && e.detail === 0) emit(key);
+    }
+    btn.addEventListener('pointerdown', down);
+    btn.addEventListener('click', accessibleClick);
+    btn.addEventListener('lostpointercapture', up);
+    document.addEventListener('pointerup', up, true);
+    document.addEventListener('pointercancel', up, true);
+    return { reset, unbind() {
+      btn.removeEventListener('pointerdown', down);
+      btn.removeEventListener('click', accessibleClick);
+      btn.removeEventListener('lostpointercapture', up);
+      document.removeEventListener('pointerup', up, true);
+      document.removeEventListener('pointercancel', up, true);
+    }};
   }
-
-  const buttonBindings = [
-    bindButton(btnA, 'a', () => emit('a')),
-    bindButton(btnB, 'b', () => emit('b')),
-    bindButton(btnTool, 'tool', () => {
-      emit('tool');
-      toggleToolRing();
-    }),
-    bindButton(btnMenu, 'menu', () => emit('menu')),
-  ];
-
-  function resetButtons() {
-    for (const binding of buttonBindings) binding.reset();
+  const buttonBindings = [bindHold(btnA, 'a'), bindHold(btnB, 'b')];
+  // 스틱을 누른 채 다른 손가락으로 탭하면 브라우저가 click을 생략할 수 있다.
+  // 보조 터치만 pointerup으로 처리하며 첫 손가락, 마우스, 키보드는 click에 맡긴다.
+  function bindTap(btn, activate) {
+    btn.addEventListener('click', activate);
+    btn.addEventListener('pointerup', e => {
+      if (e.pointerType !== 'touch' || e.isPrimary || !btn.contains(document.elementFromPoint(e.clientX,e.clientY))) return;
+      activate();
+    });
   }
+  bindTap(btnMenu, () => { if (visible && !ringOpen) emit('menu'); });
+  bindTap(btnTool, () => {
+    if (!visible || ringOpen) return;
+    emit('tool');
+    toggleToolRing();
+  });
 
   // 도구 고리 렌더링
   function renderToolRing() {
@@ -282,7 +298,7 @@ export function createControls(root, opts = {}) {
 
     const centerBtn = el('button', 'mg-ring-center', '맨손');
     centerBtn.type = 'button';
-    centerBtn.addEventListener('pointerdown', (e) => {
+    centerBtn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
       closeToolRing();
@@ -329,7 +345,7 @@ export function createControls(root, opts = {}) {
       const nameEl = el('span', 'mg-ring-slot-name', tool.name || tool.id || '도구');
       slot.appendChild(nameEl);
 
-      slot.addEventListener('pointerdown', (e) => {
+      slot.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         closeToolRing();
@@ -341,26 +357,34 @@ export function createControls(root, opts = {}) {
   }
 
   function setToolRing(tools, options = {}) {
-    ringTools = Array.isArray(tools) ? [...tools] : [];
+    const next = Array.isArray(tools) ? tools : [];
+    const changed = next.length !== ringTools.length || next.some((item,i) =>
+      item.id !== ringTools[i]?.id || item.idx !== ringTools[i]?.idx || item.equipped !== ringTools[i]?.equipped);
+    ringTools = [...next];
     // 현재 장착된 도구 표시를 도구 버튼에도 반영
     const equipped = ringTools.find((t) => t && t.equipped);
+    btnTool.setAttribute('aria-label',equipped ? '도구 고리 · '+equipped.name : '도구 고리');
     const labelEl = btnTool.querySelector('.mg-btn-sub');
     if (labelEl) {
       labelEl.textContent = equipped ? (equipped.shortName || equipped.name || '도구').slice(0, 4) : '도구';
     }
     if (options.open === true) openToolRing();
     else if (options.open === false) closeToolRing();
-    else if (ringOpen) renderToolRing();
+    else if (ringOpen && changed) renderToolRing();
   }
 
   function openToolRing() {
-    ringOpen = true;
+    if (!visible) return;
+    resetInput();
     renderToolRing();
+    ringOpen = true;
+    btnTool.setAttribute('aria-expanded', 'true');
     ringBackdrop.classList.add('open');
   }
 
   function closeToolRing() {
     ringOpen = false;
+    btnTool.setAttribute('aria-expanded', 'false');
     ringBackdrop.classList.remove('open');
   }
 
@@ -375,7 +399,7 @@ export function createControls(root, opts = {}) {
       closeToolRing();
     }
   }
-  ringBackdrop.addEventListener('pointerdown', onRingBackdropDown);
+  ringBackdrop.addEventListener('click', onRingBackdropDown);
 
   // 상호작용 힌트
   function setActionHint(kind) {
@@ -395,14 +419,18 @@ export function createControls(root, opts = {}) {
   }
 
   function setVisible(flag) {
-    resetButtons();
-    resetStick();
-    wrap.classList.toggle('hidden', !flag);
+    visible = Boolean(flag);
+    resetInput();
+    if (!visible) closeToolRing();
+    wrap.inert = !visible;
+    wrap.classList.toggle('hidden', !visible);
   }
 
   // 키보드 지원 (방향키/WASD, Z=A, X=B, Shift=달리기, Tab=도구, Esc=메뉴)
   function onKeyDown(e) {
-    if (isTypingTarget(e.target)) return;
+    if (!visible || e.defaultPrevented || isTypingTarget(e.target)) return;
+    if (e.target?.tagName === 'BUTTON' && ['Space','Enter'].includes(e.code)) return;
+    if (ringOpen && !['Escape','Tab','KeyX'].includes(e.code)) return;
     switch (e.code) {
       case 'ArrowUp':
       case 'KeyW':
@@ -519,38 +547,38 @@ export function createControls(root, opts = {}) {
     }
   }
 
-  function onResize() {
-    if (stickPointerId === null) positionRestingStick();
-  }
-
-  function onBlur() {
-    keyState.up = keyState.down = keyState.left = keyState.right = keyState.shift = keyState.slow = false;
-    resetButtons();
+  function resetInput() {
+    for (const key of Object.keys(keyState)) keyState[key] = false;
+    for (const binding of buttonBindings) binding.reset();
     resetStick();
+    emit('reset');
   }
 
-  function onVisibilityChange() {
-    if (document.hidden) onBlur();
+  function releaseLastTouch(e) {
+    if (!e.touches.length && (stickPointerId !== null || downState.a || downState.b)) resetInput();
   }
-
+  document.addEventListener('touchend', releaseLastTouch, {capture:true,passive:true});
+  document.addEventListener('touchcancel', releaseLastTouch, {capture:true,passive:true});
+  const lifecycleEvents = ['resize', 'blur', 'pagehide', 'pageshow', 'orientationchange'];
+  for (const type of lifecycleEvents) window.addEventListener(type, resetInput);
+  document.addEventListener('visibilitychange', resetInput);
   window.addEventListener('keydown', onKeyDown);
   window.addEventListener('keyup', onKeyUp);
-  window.addEventListener('resize', onResize);
-  window.addEventListener('blur', onBlur);
-  document.addEventListener('visibilitychange', onVisibilityChange);
 
   function destroy() {
+    document.removeEventListener('touchend',releaseLastTouch,true);
+    document.removeEventListener('touchcancel',releaseLastTouch,true);
     for (const binding of buttonBindings) binding.unbind();
     stickZone.removeEventListener('pointerdown', onStickDown);
-    stickZone.removeEventListener('pointermove', onStickMove);
-    stickZone.removeEventListener('pointerup', onStickUp);
-    stickZone.removeEventListener('pointercancel', onStickUp);
-    ringBackdrop.removeEventListener('pointerdown', onRingBackdropDown);
+    document.removeEventListener('pointermove', onStickMove, true);
+    document.removeEventListener('pointerup', onStickUp, true);
+    document.removeEventListener('pointercancel', onStickUp, true);
+    stickZone.removeEventListener('lostpointercapture', onStickUp);
+    ringBackdrop.removeEventListener('click', onRingBackdropDown);
     window.removeEventListener('keydown', onKeyDown);
     window.removeEventListener('keyup', onKeyUp);
-    window.removeEventListener('resize', onResize);
-    window.removeEventListener('blur', onBlur);
-    document.removeEventListener('visibilitychange', onVisibilityChange);
+    for (const type of lifecycleEvents) window.removeEventListener(type, resetInput);
+    document.removeEventListener('visibilitychange', resetInput);
     wrap.remove();
   }
 
@@ -567,6 +595,7 @@ export function createControls(root, opts = {}) {
     setActionHint,
     setLeftHanded,
     setVisible,
+    resetInput,
     destroy,
   };
 }

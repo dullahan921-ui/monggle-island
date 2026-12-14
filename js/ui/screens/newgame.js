@@ -1,6 +1,7 @@
 // 새 게임 제목·캐릭터 만들기 화면 (T-015)
 
 import { HAIR_COLORS, OUTFIT_COLORS, drawSprite } from '../../render/sprites.js';
+import { restoreButton } from '../backup.js';
 import { el, toastMsg } from './common.js';
 
 export const HAIR_LABELS = ['밤색', '호박색', '먹색', '복숭아색'];
@@ -155,11 +156,13 @@ export function open(ctx) {
   function close() {
     if (closed) return;
     closed = true;
+    nameInput.blur();
     overlay.remove();
     ctx?.close?.();
   }
 
   function submit() {
+    if (closed) return;
     const res = validatePlayerName(nameInput.value);
     if (!res.ok) {
       errEl.textContent = res.error;
@@ -179,7 +182,7 @@ export function open(ctx) {
     if (errEl.textContent) errEl.textContent = '';
   });
   nameInput.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter') {
+    if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) {
       e.preventDefault();
       submit();
     }
@@ -188,6 +191,7 @@ export function open(ctx) {
   foot.appendChild(startBtn);
 
   card.append(logo, grid, foot);
+  if (!ctx.extra?.allowCancel) card.append(restoreButton(ctx, close));
   overlay.appendChild(card);
   mount.appendChild(overlay);
   drawPreview();

@@ -34,6 +34,14 @@ function ensureCtx() {
   } catch {}
   try {
     audioCtx = new Ctor();
+    audioCtx.addEventListener?.('statechange', () => {
+      if (audioCtx.state === 'interrupted' || audioCtx.state === 'suspended') {
+        stopMusicLoop();
+        bindAutoUnlock();
+      } else if (audioCtx.state === 'running' && currentMusic && enabled.music && !musicTimer) {
+        startMusicLoop();
+      }
+    });
   } catch {
     return null;
   }
@@ -111,7 +119,7 @@ export function setEnabled(opts = {}) {
   if (typeof opts.music === 'boolean') enabled.music = opts.music;
   if (!enabled.music) {
     stopMusicLoop();
-  } else if (currentMusic) {
+  } else if (currentMusic && !musicTimer) {
     startMusicLoop();
   }
 }
@@ -163,9 +171,13 @@ function playNoise(ctx, startOffset, duration, { gain = 0.06, freq = 900 } = {})
   src.start(now);
 }
 
+// 오디오 장치 중단 때문에 게임 화면 전환까지 멈추지 않게 한다.
 export function sfx(name) {
+  try { playEffect(name); } catch { bindAutoUnlock(); }
+}
+function playEffect(name) {
   if (!enabled.sound) return;
-  const ctx = ensureCtx();
+  const ctx = audioCtx;
   if (!ctx || ctx.state !== 'running') return;
 
   switch (name) {
@@ -298,7 +310,7 @@ function playMusicBeat() {
 function startMusicLoop() {
   stopMusicLoop();
   if (!enabled.music || !currentMusic) return;
-  const ctx = ensureCtx();
+  const ctx = audioCtx;
   if (!ctx || ctx.state !== 'running') return;
   const pattern = MUSIC_PATTERNS[currentMusic] || MUSIC_PATTERNS.day;
   musicStep = 0;

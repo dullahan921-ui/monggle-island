@@ -162,6 +162,7 @@ export function createUI(root, opts = {}) {
 
   // 토스트 스택 & 페이드 덮개
   const toastStack = el('div', 'mg-toast-stack');
+  toastStack.setAttribute('role','status');
   const fadeOverlay = el('div', 'mg-fade');
 
   if (mount) {
@@ -170,6 +171,23 @@ export function createUI(root, opts = {}) {
 
   let activePanels = [];
   let activeDialog = null;
+
+  function topLayer() { return activePanels[activePanels.length - 1]; }
+  function pushLayer(handle) {
+    if (topLayer()) topLayer().backdrop.inert = true;
+    activePanels.push(handle);
+    opts.onBlockChange?.(true);
+  }
+  function popLayer(handle) {
+    activePanels = activePanels.filter(p => p !== handle);
+    if (topLayer()) topLayer().backdrop.inert = false;
+    opts.onBlockChange?.(isBlocking());
+  }
+  function removeLayer(backdrop) {
+    const focus = document.activeElement;
+    if (focus && backdrop.contains(focus)) focus.blur?.();
+    backdrop.remove();
+  }
   const recentToasts = new Map();
   const toastTimers = new Set();
 
@@ -298,6 +316,7 @@ export function createUI(root, opts = {}) {
         window.removeEventListener('keydown', onKey);
         wrap.remove();
         if (activeDialog && activeDialog.wrap === wrap) activeDialog = null;
+        opts.onBlockChange?.(isBlocking());
         resolve(result);
       }
 
@@ -371,6 +390,7 @@ export function createUI(root, opts = {}) {
       }
 
       function onKey(e) {
+        if (e.defaultPrevented || topLayer() || e.repeat || choicesShown) return;
         if (e.code === 'Space' || e.code === 'Enter' || e.code === 'KeyZ') {
           e.preventDefault();
           e.stopPropagation();
@@ -385,6 +405,7 @@ export function createUI(root, opts = {}) {
       window.addEventListener('keydown', onKey);
 
       activeDialog = { wrap, cancel: () => cleanup(-1) };
+      opts.onBlockChange?.(true);
       startLine(0);
     });
   }
@@ -401,6 +422,9 @@ export function createUI(root, opts = {}) {
     closeBtn.setAttribute('aria-label', '닫기');
     const body = el('div', 'mg-panel-body');
 
+    panel.setAttribute('role','dialog');
+    panel.setAttribute('aria-modal','true');
+    panel.setAttribute('aria-label', title);
     head.append(titleEl, closeBtn);
     panel.append(head, body);
     backdrop.appendChild(panel);
@@ -411,13 +435,13 @@ export function createUI(root, opts = {}) {
       if (closed) return;
       closed = true;
       window.removeEventListener('keydown', onKey);
-      backdrop.remove();
-      activePanels = activePanels.filter((p) => p !== handle);
+      removeLayer(backdrop);
+      popLayer(handle);
       if (typeof onClose === 'function') onClose();
     }
 
     function onKey(e) {
-      if (e.code === 'Escape' && activePanels[activePanels.length - 1] === handle) {
+      if (!e.defaultPrevented && !e.repeat && e.code === 'Escape' && topLayer() === handle) {
         e.preventDefault();
         close();
       }
@@ -430,22 +454,24 @@ export function createUI(root, opts = {}) {
     onTapStartedInside(backdrop, close, { selfOnly: true });
     window.addEventListener('keydown', onKey);
 
-    if (typeof content === 'function') {
-      const produced = content(body, close);
-      if (produced instanceof Node) body.appendChild(produced);
-    } else if (content instanceof Node) {
-      body.appendChild(content);
-    } else if (typeof content === 'string') {
-      body.textContent = content;
-    }
-
     const handle = {
-      el: panel,
-      body,
-      close,
-      setTitle(t) { titleEl.textContent = String(t ?? ''); },
+      el: panel, body, backdrop, close,
+      setTitle(t) {
+        titleEl.textContent = String(t ?? '');
+        panel.setAttribute('aria-label', titleEl.textContent);
+      },
     };
-    activePanels.push(handle);
+    pushLayer(handle);
+    try {
+      if (typeof content === 'function') {
+        const produced = content(body, close);
+        if (produced instanceof Node) body.appendChild(produced);
+      } else if (content instanceof Node) body.appendChild(content);
+      else if (typeof content === 'string') body.textContent = content;
+    } catch (error) {
+      close();
+      throw error;
+    }
     return handle;
   }
 
@@ -455,6 +481,7 @@ export function createUI(root, opts = {}) {
 
     return new Promise((resolve) => {
       const backdrop = el('div', 'mg-panel-backdrop');
+      backdrop.classList.add('mg-prompt-layer');
       const modal = el('div', 'mg-modal');
       const msg = el('p', 'mg-modal-text', text);
       const row = el('div', 'mg-btn-row');
@@ -468,18 +495,25 @@ export function createUI(root, opts = {}) {
       backdrop.appendChild(modal);
       mount.appendChild(backdrop);
 
+      modal.setAttribute('role','dialog');
+      modal.setAttribute('aria-modal','true');
+      modal.setAttribute('aria-label',text);
+      const layer = { backdrop, close: () => finish(false) };
+      pushLayer(layer);
       let done = false;
       function finish(val) {
         if (done) return;
         done = true;
         window.removeEventListener('keydown', onKey);
-        backdrop.remove();
+        removeLayer(backdrop);
+        popLayer(layer);
         resolve(val);
       }
 
       function onKey(e) {
+        if (topLayer() !== layer || e.defaultPrevented || e.isComposing || e.repeat) return;
         if (e.code === 'Escape') { e.preventDefault(); finish(false); }
-        else if (e.code === 'Enter') { e.preventDefault(); finish(true); }
+        else if (!danger && e.code === 'Enter' && e.target?.tagName !== 'BUTTON') { e.preventDefault(); finish(true); }
       }
 
       cancelBtn.addEventListener('click', () => finish(false));
@@ -508,6 +542,7 @@ export function createUI(root, opts = {}) {
 
     return new Promise((resolve) => {
       const backdrop = el('div', 'mg-panel-backdrop');
+      backdrop.classList.add('mg-prompt-layer');
       const modal = el('div', 'mg-modal');
       if (text) modal.appendChild(el('p', 'mg-modal-text', text));
 
@@ -528,20 +563,27 @@ export function createUI(root, opts = {}) {
       backdrop.appendChild(modal);
       mount.appendChild(backdrop);
 
-      setTimeout(() => input.focus(), 30);
+      input.focus();
 
+      modal.setAttribute('role','dialog');
+      modal.setAttribute('aria-modal','true');
+      modal.setAttribute('aria-label',text);
+      const layer = { backdrop, close: () => finish(null) };
+      pushLayer(layer);
       let done = false;
       function finish(val) {
         if (done) return;
         done = true;
         window.removeEventListener('keydown', onKey);
-        backdrop.remove();
+        removeLayer(backdrop);
+        popLayer(layer);
         resolve(val);
       }
 
       function onKey(e) {
+        if (topLayer() !== layer || e.defaultPrevented || e.isComposing || e.repeat) return;
         if (e.code === 'Escape') { e.preventDefault(); finish(null); }
-        else if (e.code === 'Enter') { e.preventDefault(); finish(input.value); }
+        else if (e.code === 'Enter' && e.target === input) { e.preventDefault(); finish(input.value); }
       }
 
       cancelBtn.addEventListener('click', () => finish(null));
@@ -570,10 +612,11 @@ export function createUI(root, opts = {}) {
     }
     fadeOverlay.classList.add('active');
     await wait(durationMs);
-    if (typeof arg === 'function') {
-      await arg();
+    try {
+      if (typeof arg === 'function') await arg();
+    } finally {
+      fadeOverlay.classList.remove('active');
     }
-    fadeOverlay.classList.remove('active');
     await wait(durationMs);
   }
 
@@ -585,7 +628,7 @@ export function createUI(root, opts = {}) {
     for (const id of toastTimers) clearTimeout(id);
     toastTimers.clear();
     if (activeDialog) activeDialog.cancel();
-    for (const p of [...activePanels]) p.close();
+    for (const p of [...activePanels].reverse()) p.close();
     hudWrap.remove();
     toastStack.remove();
     fadeOverlay.remove();
@@ -601,6 +644,7 @@ export function createUI(root, opts = {}) {
     hud,
     fade,
     isBlocking,
+    hasPanel: () => activePanels.length > 0,
     destroy,
   };
 }

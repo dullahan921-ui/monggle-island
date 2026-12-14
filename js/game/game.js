@@ -13,6 +13,7 @@ import { actionHint, bindProgress, dropFromBag, newIsland, performAction, prepar
 import { canStep, changeScene, drawSceneSprite, interior } from './scenes.js';
 import { movePlayer } from './player.js';
 import { buildView } from './view.js';
+import { setupRoute } from './route.js';
 import { createScreens } from './screens.js';
 
 export function gameClock(value, realTime = Date.now) {
@@ -75,7 +76,9 @@ export function createGame({ canvas, root, storage, now: clock = gameClock(), te
   const now = () => clock();
   const store = typeof storage.load === 'function' ? storage : core.save.createStorage(storage);
   const controls = createControls(root);
-  const ui = createUI(root);
+  const ui = createUI(root, { onBlockChange(blocked) {
+    controls.setVisible(!blocked && !!game.state && !game.screens?.name);
+  } });
   const renderer = createRenderer(canvas, {drawSprite:drawSceneSprite});
   const game = { state: null, controls, ui, core, audio, now, canvas, renderer, save, refresh,
     loadState, startNew, resetGame, equipTool, equip: equipTool, applySettings, busy: false,
@@ -113,13 +116,27 @@ export function createGame({ canvas, root, storage, now: clock = gameClock(), te
   guide.style.flexBasis = '100%';
   guide.setAttribute('role','status');
   ui.hud.el.append(guide);
+  const updateRoute = setupRoute(game);
   let viewport = renderer.resize();
   let frameId, previous, minute, walkPhase = 0;
+  let saveTimer, lastPanelDraw = -Infinity;
   function save() {
-    if (game.state && !testTime) {
-      try { store.save(game.state); } catch { ui.toast('저장 공간을 확인해 주세요.'); }
+    clearTimeout(saveTimer);
+    saveTimer = null;
+    if (!game.state || testTime) return false;
+    try {
+      store.save(game.state);
+      game.lastSave = Date.now();
+      return true;
+    } catch {
+      game.lastSave = null;
+      ui.toast('저장하지 못했어요. 설정에서 섬을 파일로 백업해 주세요.');
+      return false;
     }
   }
+  game.scheduleSave = () => {
+    if (!saveTimer && game.state && !testTime) saveTimer = setTimeout(save, 800);
+  };
   function applySettings() {
     const settings = game.state.settings;
     audio.setEnabled(settings);
@@ -141,11 +158,14 @@ export function createGame({ canvas, root, storage, now: clock = gameClock(), te
       const item = core.items.getItem(slot?.id);
       return item?.toolType ? [{ ...item, idx, equipped: idx === game.equippedSlot }] : [];
     }));
+    if (game.route) game.route.dirty = true;
+    updateRoute();
     screens.update();
   }
   function equipTool(idx) {
     game.state.player.equippedSlot = Number.isInteger(idx) ? idx : -1;
     refresh();
+    game.scheduleSave();
   }
   function tickMinute(date) {
     const days = runClock(game.state, date);
@@ -159,6 +179,7 @@ export function createGame({ canvas, root, storage, now: clock = gameClock(), te
     return days;
   }
   function loadState(state) {
+    game.route = null;
     game.state = prepareState(state);
     residents = createResidents();
     game.actors = [];
@@ -180,7 +201,11 @@ export function createGame({ canvas, root, storage, now: clock = gameClock(), te
   function blocked() {
     return !game.state || game.busy || screens.name || ui.isBlocking() || controls.isToolRingOpen() || document.hidden;
   }
-  controls.on('menu', () => { if (!blocked() && !game.fishing) screens.openScreen('menu'); });
+  controls.on('menu', () => {
+    if (blocked()) return;
+    if (game.fishing) return ui.toast('낚시 중이에요. B로 찌를 거둔 뒤 메뉴를 열어 주세요.');
+    screens.openScreen('menu');
+  });
   controls.on('tool', () => {
     if (game.fishing || screens.name || ui.isBlocking() || game.busy) queueMicrotask(controls.closeToolRing);
   });
@@ -198,11 +223,26 @@ export function createGame({ canvas, root, storage, now: clock = gameClock(), te
     else if (screens.name && screens.name !== 'newgame' && !ui.isBlocking()) screens.close();
   });
   window.addEventListener('keydown', event => {
+    if (screens.name === 'decorate' && !ui.isBlocking() && !event.repeat &&
+        (event.code === 'Escape' || event.code === 'KeyX')) {
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      screens.close();
+      return;
+    }
     if (event.code === 'Tab' && (screens.name || ui.isBlocking() || game.busy || game.fishing))
       event.stopImmediatePropagation();
   }, true);
   let tap;
+  controls.on('reset', () => { tap = null; });
+  document.addEventListener('pointercancel', event => {
+    if (tap?.id === event.pointerId) tap = null;
+  }, true);
+  document.addEventListener('pointermove', event => {
+    if (tap?.id === event.pointerId && Math.hypot(event.clientX - tap.x,event.clientY - tap.y) > 8) tap = null;
+  }, true);
   document.addEventListener('pointerdown', event => {
+    if (blocked() || tap || event.button !== 0) return;
     if (event.target === canvas || event.target.classList?.contains('mg-stick-zone'))
       tap = { id:event.pointerId, x:event.clientX, y:event.clientY };
   },true);
@@ -230,6 +270,14 @@ export function createGame({ canvas, root, storage, now: clock = gameClock(), te
     if (s) {
       const date = now();
       if (Math.floor(date.getTime() / 60000) !== minute) tickMinute(date);
+      // 패널 아래의 풍경은 느리게 갱신한다. 실제 입력과 시계는 그대로 처리한다.
+      if (ui.hasPanel()) {
+        if (time - lastPanelDraw < 200 && game.view) {
+          frameId = requestAnimationFrame(frame);
+          return;
+        }
+        lastPanelDraw = time;
+      } else lastPanelDraw = -Infinity;
       const layout = interior(s);
       const active = !blocked();
       const oldRow = Math.floor(s.player.y);
@@ -270,21 +318,36 @@ export function createGame({ canvas, root, storage, now: clock = gameClock(), te
           ? layout?.fixtures.find(f=>f.uid === game.selectedFurniture) : target,
         action: date.getTime() < s.flags.stungUntil ? 'stung' : undefined,
         shadows: game.shadows, bobber: game.fishing?.bobber });
+      if (game.route && !layout) {
+        updateRoute();
+        game.view.path = game.route?.path;
+      }
       renderer.draw(game.view, time);
     }
     frameId = requestAnimationFrame(frame);
   }
-  function visibility() {
+  function suspend() {
     cancelAnimationFrame(frameId);
     previous = null;
-    if (document.hidden) { save(); audio.setMusic(null); }
-    else {
-      if (game.state) tickMinute(now());
-      frameId = requestAnimationFrame(frame);
-    }
+    save();
+    audio.setMusic(null);
   }
-  window.addEventListener('resize', () => { viewport = renderer.resize(); });
-  document.addEventListener('visibilitychange', visibility);
+  function resume() {
+    if (document.hidden) return;
+    cancelAnimationFrame(frameId);
+    previous = null;
+    viewport = renderer.resize();
+    lastPanelDraw = -Infinity;
+    if (game.state) tickMinute(now());
+    frameId = requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', () => {
+    viewport = renderer.resize();
+    lastPanelDraw = -Infinity;
+  });
+  document.addEventListener('visibilitychange', () => document.hidden ? suspend() : resume());
+  window.addEventListener('pagehide', suspend);
+  window.addEventListener('pageshow', e => { if (e.persisted) resume(); });
   let saved;
   try { saved = store.load(); } catch { ui.toast('저장 데이터를 불러오지 못했어요.'); }
   if (saved) loadState(saved);

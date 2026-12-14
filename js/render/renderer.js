@@ -214,7 +214,12 @@ export function createRenderer(canvas, opts = {}) {
   let cachedSeason = null;
   let cachedTileSize = 0;
 
+  function releaseChunk(chunk) {
+    // iOS에서 사용하지 않는 캔버스의 픽셀 버퍼를 바로 반납한다.
+    chunk.canvas.width = chunk.canvas.height = 1;
+  }
   function invalidateChunks() {
+    for (const chunk of chunkCache.values()) releaseChunk(chunk);
     chunkCache.clear();
   }
 
@@ -350,16 +355,27 @@ export function createRenderer(canvas, opts = {}) {
 
   function getChunk(map, cx, cy, season) {
     if (map !== cachedMapRef || season !== cachedSeason || tileSize !== cachedTileSize) {
-      chunkCache.clear();
+      invalidateChunks();
       cachedMapRef = map;
       cachedSeason = season;
       cachedTileSize = tileSize;
     }
     const key = `${cx},${cy}`;
     let chunk = chunkCache.get(key);
-    if (chunk) return chunk;
+    if (chunk) {
+      chunkCache.delete(key);
+      chunkCache.set(key, chunk);
+      return chunk;
+    }
 
     const pxSize = CHUNK_SIZE * tileSize;
+    // 현재 화면에 필요한 덩어리를 담되, 지나온 섬 전체를 계속 쌓아 두지 않는다.
+    const cap = Math.max(12, (Math.ceil(cssW * 1.5 / pxSize) + 2) * (Math.ceil(cssH * 1.5 / pxSize) + 2));
+    if (chunkCache.size >= cap) {
+      const oldest = chunkCache.keys().next().value;
+      releaseChunk(chunkCache.get(oldest));
+      chunkCache.delete(oldest);
+    }
     const off = makeOffscreen(pxSize, pxSize);
     const octx = off.getContext('2d');
     const baseTx = cx * CHUNK_SIZE;
@@ -548,6 +564,24 @@ export function createRenderer(canvas, opts = {}) {
     if (!isInterior) {
       drawWeather(ctx, cssW, cssH, view.weather, timeMs);
       drawLighting(ctx, cssW, cssH, lightLevel, lights);
+    }
+    // 길 안내가 켜진 동안만 조명 위에 점선을 표시한다.
+    if (!isInterior && view.path?.length) {
+      ctx.save();
+      for (let i=1; i<view.path.length; i++) {
+        const tile = view.path[i];
+        const pt = project(tile.x+.5, tile.y+.5, view);
+        if (pt.x < 0 || pt.x > cssW || pt.y < 0 || pt.y > cssH) continue;
+        const last = i === view.path.length-1;
+        const r = tileSize * pt.scale * (last ? .23 : .114);
+        ctx.lineWidth = Math.max(1.5, r*.4);
+        ctx.strokeStyle = '#307463';
+        ctx.fillStyle = last ? '#ffc756' : '#fff7c1';
+        ctx.beginPath();
+        ctx.arc(pt.x,pt.y,r,0,Math.PI*2);
+        ctx.fill(); ctx.stroke();
+      }
+      ctx.restore();
     }
 
     ctx.restore();
